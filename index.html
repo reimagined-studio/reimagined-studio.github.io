@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>reimagined</title>
+<meta name="description" content="Something is painting Babson.">
+<meta name="theme-color" content="#0b0b0d">
+<meta property="og:title" content="reimagined">
+<meta property="og:description" content="Something is painting Babson.">
+<meta property="og:image" content="https://reimagined-studio.github.io/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/night/poster.webp">
+<style>
+  :root {
+    --bg: #0b0b0d; --ink: #ece6d9; --muted: #8d877c; --line: rgba(236,230,217,.14);
+    --gold: #f1c75b; --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --pad: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 400 15px/1.55 var(--sans); overflow-x: hidden; }
+  a { color: inherit; }
+  img, video { display: block; width: 100%; height: auto; }
+  em { font-style: italic; }
+  .label, .count, .badge, .nav, .meta-row { font: 500 11px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+
+  /* nav */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+          gap: 1rem; padding: 1.1rem var(--pad); padding-top: max(1.1rem, env(safe-area-inset-top));
+          background: linear-gradient(rgba(11,11,13,.7), rgba(11,11,13,0)); transition: background .4s; }
+  .nav.solid { background: rgba(11,11,13,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .wordmark { font: italic 400 24px/1 var(--serif); letter-spacing: 0; text-transform: none; text-decoration: none; }
+  .status { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgba(241,199,91,.6);
+          animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(241,199,91,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(241,199,91,0); } }
+  .nav a.ig { text-decoration: none; opacity: .85; }
+  .nav a.ig:hover { opacity: 1; }
+
+  /* hero */
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; display: flex; align-items: flex-end; }
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .hero::after { content: ""; position: absolute; inset: 0;
+                  background: linear-gradient(180deg, rgba(11,11,13,.15) 0%, rgba(11,11,13,0) 35%, rgba(11,11,13,.55) 72%, var(--bg) 100%); }
+  .hero-copy { position: relative; z-index: 1; width: 100%; padding: 0 var(--pad) clamp(2rem, 7vh, 4.5rem);
+                display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; }
+  .hero h1 { margin: .9rem 0 0; font: 400 clamp(3rem, 9.5vw, 9.5rem)/.92 var(--serif); letter-spacing: -.02em; max-width: 11ch; }
+  .hero h1 em { color: var(--gold); }
+  .meta-row { display: grid; gap: .55rem; text-align: right; color: var(--muted); }
+  .meta-row b { color: var(--ink); font-weight: 500; }
+  .scroll { display: inline-block; margin-top: 1.8rem; color: var(--ink); opacity: .7; transition: opacity .3s; }
+  .scroll:hover { opacity: 1; }
+  .scroll svg { display: block; width: 14px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.2;
+                 stroke-linecap: round; stroke-linejoin: round; animation: nudge 2.4s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(8px); opacity: 1; } }
+
+  /* statement */
+  .statement { padding: clamp(6rem, 18vh, 12rem) var(--pad); max-width: 1200px; }
+  .statement p { margin: 0; font: 400 clamp(2.2rem, 6vw, 5.6rem)/1.02 var(--serif); letter-spacing: -.015em; }
+  .statement .w { opacity: .14; transition: opacity .25s linear; }
+  .statement .w.on { opacity: 1; }
+  .statement .sub { margin-top: 2rem; font: 400 clamp(1rem, 1.5vw, 1.2rem)/1.5 var(--sans); color: var(--muted); max-width: 34ch; }
+
+  /* studies */
+  .study { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: clamp(1.5rem, 4vw, 4rem);
+            padding: clamp(3rem, 8vh, 6rem) var(--pad); border-top: 1px solid var(--line); }
+  .study-meta { position: sticky; top: 6rem; align-self: start; }
+  .study-meta .label { color: var(--gold); }
+  .study-meta h2 { margin: .8rem 0 .6rem; font: 400 clamp(2.4rem, 4.2vw, 4rem)/.95 var(--serif); letter-spacing: -.01em; }
+  .study-meta p { margin: 0 0 1.2rem; color: var(--muted); font-size: 15px; }
+  .study-meta p em { color: var(--ink); font: italic 400 20px/1.2 var(--serif); }
+  .count { color: var(--muted); }
+  .study-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.75rem, 1.6vw, 1.5rem); align-items: start; }
+  .study-media.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .cols-3 .tile:nth-child(3n+2), .cols-4 .tile:nth-child(even) { margin-top: clamp(2rem, 5vw, 4.5rem); }
+  @media (max-width: 1100px) and (min-width: 761px) { .study-media.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+  .tile { position: relative; margin: 0; overflow: hidden; background: #16161a; aspect-ratio: 4 / 5; cursor: zoom-in; }
+  .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .tile:hover img, .tile:hover video { transform: scale(1.03); }
+  .badge { position: absolute; left: .8rem; top: .8rem; display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .65rem;
+            background: rgba(11,11,13,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; font-size: 10px; }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2.4s ease-out infinite; }
+
+  /* interludes */
+  .interlude { padding: clamp(6rem, 20vh, 13rem) var(--pad); text-align: center; border-top: 1px solid var(--line); }
+  .interlude .big { margin: 0 auto; font: 400 clamp(2.6rem, 8vw, 7.5rem)/.98 var(--serif); letter-spacing: -.02em; }
+  .interlude .big em { color: var(--gold); }
+  .interlude .small { margin: 2rem 0 0; color: var(--muted); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+
+  /* finale */
+  .finale { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; overflow: hidden;
+             padding: 8rem var(--pad); border-top: 1px solid var(--line); }
+  .finale-bg { position: absolute; inset: -10%; background: url("media/night/night_crosswalk_stars.webp") center/cover;
+                filter: blur(28px) saturate(1.1); opacity: .28; transform: scale(1.1); }
+  .finale > div { position: relative; }
+  .finale .label { color: var(--gold); display: inline-flex; gap: .6rem; align-items: center; }
+  .finale h2 { margin: 1.2rem 0 1rem; font: 400 clamp(3rem, 10vw, 9rem)/.92 var(--serif); letter-spacing: -.02em; }
+  .finale p { margin: 0 0 2.6rem; font: italic 400 clamp(1.4rem, 2.6vw, 2.2rem)/1.2 var(--serif); color: var(--ink); opacity: .85; }
+  .cta { display: inline-flex; align-items: center; gap: .8rem; padding: 1rem 1.4rem; border: 1px solid var(--ink); border-radius: 999px;
+          text-decoration: none; font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+          transition: background .3s, color .3s; }
+  .cta:hover, .cta:focus-visible { background: var(--ink); color: var(--bg); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem 2rem; padding: 2rem var(--pad) max(2rem, env(safe-area-inset-bottom));
+            color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+
+  /* scrollbar: the system bar is hidden (so the page runs to the right edge) and a thin
+     custom bar floats on top of the page; it shows while scrolling or when hovered */
+  @media (pointer: fine) {
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  }
+  .sb { position: fixed; top: 0; right: 0; bottom: 0; width: 14px; z-index: 40; display: none; }
+  @media (pointer: fine) { .js .sb { display: block; } }
+  .sb-thumb { position: absolute; right: 4px; top: 0; width: 4px; min-height: 36px; border-radius: 4px;
+               background: rgba(236,230,217,.55); opacity: 0; cursor: grab;
+               transition: opacity .45s ease, width .2s ease, right .2s ease, background-color .2s ease; }
+  .sb.active .sb-thumb, .sb:hover .sb-thumb, .sb.drag .sb-thumb { opacity: 1; }
+  .sb:hover .sb-thumb, .sb.drag .sb-thumb { width: 6px; right: 3px; background: var(--gold); }
+  .sb.drag .sb-thumb { cursor: grabbing; }
+  body.sb-dragging { user-select: none; }
+
+
+  /* the original painting: a small, faded reference under the study's label */
+  .ref { display: block; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-in; width: clamp(84px, 9vw, 132px); }
+  .ref img { width: 100%; height: auto; opacity: .45; filter: saturate(.55); outline: 1px solid var(--line); outline-offset: 4px;
+              transition: opacity .5s, filter .5s; }
+  .ref:hover img, .ref:focus-visible img { opacity: 1; filter: none; }
+  .ref:focus-visible { outline: none; }
+
+  /* reveal on scroll */
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* lightbox */
+  dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+            background: rgba(8,8,10,.94); color: var(--ink); }
+  dialog[open] { display: grid; place-items: center; }
+  dialog::backdrop { background: transparent; }
+  .lb-media { display: grid; place-items: center; }
+  .lb-media img, .lb-media video { display: block; width: auto; height: auto; max-width: min(84vw, 1400px); max-height: 86vh; object-fit: contain; }
+  .lb-close, .lb-nav { position: fixed; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(236,230,217,.25);
+                       background: rgba(11,11,13,.55); color: var(--ink); cursor: pointer; display: grid; place-items: center;
+                       transition: border-color .25s, background .25s; z-index: 2; }
+  .lb-close:hover, .lb-nav:hover, .lb-close:focus-visible, .lb-nav:focus-visible { border-color: var(--gold); background: rgba(11,11,13,.85); outline: none; }
+  .lb-close { top: max(1rem, env(safe-area-inset-top)); right: 1rem; font: 300 26px/1 var(--sans); }
+  .lb-nav { top: 50%; transform: translateY(-50%); }
+  .lb-prev { left: clamp(.5rem, 3vw, 2.5rem); }
+  .lb-next { right: clamp(.5rem, 3vw, 2.5rem); }
+  .lb-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .lb-count { position: fixed; bottom: max(1.2rem, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center;
+               color: var(--muted); font: 500 11px/1 var(--sans); letter-spacing: .2em; }
+  dialog.single .lb-nav, dialog.single .lb-count { display: none; }
+
+  /* phones: studies become swipeable strips, like a carousel post */
+  @media (max-width: 760px) {
+    .nav .status span.long { display: none; }
+    .hero-copy { grid-template-columns: 1fr; }
+    .lb-nav { top: auto; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: none; }
+    .lb-count { bottom: max(2.1rem, calc(env(safe-area-inset-bottom) + 1.3rem)); }
+    .meta-row { text-align: left; grid-auto-flow: column; justify-content: start; gap: 1.2rem; }
+    .study { grid-template-columns: 1fr; padding-left: 0; padding-right: 0; }
+    .study-meta { position: static; padding: 0 var(--pad); }
+    .study-media, .study-media.cols-3, .study-media.cols-4 { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78vw;
+                    overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--pad); scroll-padding: 0 var(--pad);
+                    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .study-media::-webkit-scrollbar { display: none; }
+    .study-media .tile { scroll-snap-align: start; }
+    .study-media .tile { margin-top: 0 !important; }
+    .js .study-media .reveal { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+    .statement .w { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+<div class="sb" aria-hidden="true"><div class="sb-thumb"></div></div>
+
+<nav class="nav" aria-label="Site">
+  <a class="wordmark" href="#top">reimagined</a>
+  <span class="status"><span class="dot" aria-hidden="true"></span><span class="long">Painting in progress</span></span>
+  <a class="ig" href="https://www.instagram.com/babson.reimagined/" target="_blank" rel="noopener">Instagram &#8599;</a>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <video id="hero-video" src="media/night/timelapse.mp4" poster="media/night/poster.webp" autoplay muted loop playsinline preload="auto"
+           aria-label="Time-lapse of the campus lawn at night as swirling stars are painted into the sky"></video>
+    <div class="hero-copy">
+      <div>
+        <span class="label">A studio in progress</span>
+        <h1>Something is painting <em>Babson.</em></h1>
+        <a class="scroll" href="#intro" aria-label="Scroll down"><svg viewBox="0 0 16 44" aria-hidden="true"><path d="M8 1v40M2 35l6 6 6-6"/></svg></a>
+      </div>
+      <div class="meta-row" aria-label="So far">
+        <span><b>17</b> canvases</span>
+        <span><b>4</b> old masters</span>
+        <span><b>0</b> brushes</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" id="intro">
+    <p id="statement">Every photo is an unfinished painting.</p>
+    <p class="sub reveal">We finish them.</p>
+  </section>
+
+    <article class="study" id="night">
+      <header class="study-meta reveal">
+        <span class="label">Study 01</span>
+        <h2>Night</h2>
+        <p>after Vincent van Gogh,<br><em>The Starry Night</em>, 1889</p>
+        <button class="ref" type="button" data-full="media/night/painting.webp" data-alt="The Starry Night by Vincent van Gogh, 1889" aria-label="View The Starry Night by Vincent van Gogh">
+          <img src="media/night/painting_540.webp" loading="lazy" decoding="async" alt="">
+        </button>
+      </header>
+      <div class="study-media cols-3">
+        <figure class="tile reveal" data-full="media/night/night_lawn_stars.webp" data-alt="The main lawn at night under a swirling starry sky">
+          <img src="media/night/night_lawn_stars_540.webp" srcset="media/night/night_lawn_stars_540.webp 540w, media/night/night_lawn_stars.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The main lawn at night under a swirling starry sky">
+        </figure>
+        <figure class="tile reveal" data-full="media/night/night_crosswalk_stars.webp" data-alt="A campus crosswalk at night under swirling stars">
+          <img src="media/night/night_crosswalk_stars_540.webp" srcset="media/night/night_crosswalk_stars_540.webp 540w, media/night/night_crosswalk_stars.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A campus crosswalk at night under swirling stars">
+        </figure>
+        <figure class="tile reveal" data-full="media/night/night_drive_stars.webp" data-alt="A campus road at night under a swirling starry sky">
+          <img src="media/night/night_drive_stars_540.webp" srcset="media/night/night_drive_stars_540.webp 540w, media/night/night_drive_stars.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A campus road at night under a swirling starry sky">
+        </figure>
+      </div>
+    </article>
+    <section class="interlude reveal">
+      <p class="big">Photos in.<br><em>Paintings out.</em></p>
+    </section>
+    <article class="study" id="winter">
+      <header class="study-meta reveal">
+        <span class="label">Study 02</span>
+        <h2>First snow</h2>
+        <p>after Claude Monet,<br><em>The Magpie</em>, 1869</p>
+        <button class="ref" type="button" data-full="media/winter/painting.webp" data-alt="The Magpie by Claude Monet, 1869" aria-label="View The Magpie by Claude Monet">
+          <img src="media/winter/painting_540.webp" loading="lazy" decoding="async" alt="">
+        </button>
+      </header>
+      <div class="study-media cols-3">
+        <figure class="tile reveal" data-full="media/winter/snowy_globe.webp" data-alt="The Babson globe in fresh snow">
+          <img src="media/winter/snowy_globe_540.webp" srcset="media/winter/snowy_globe_540.webp 540w, media/winter/snowy_globe.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The Babson globe in fresh snow">
+        </figure>
+        <figure class="tile reveal" data-full="media/winter/snowy_tree_road.webp" data-alt="A snowy campus road lined with bare trees">
+          <img src="media/winter/snowy_tree_road_540.webp" srcset="media/winter/snowy_tree_road_540.webp 540w, media/winter/snowy_tree_road.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A snowy campus road lined with bare trees">
+        </figure>
+        <figure class="tile reveal" data-full="media/winter/snowy_steps.webp" data-alt="Snow-covered campus steps">
+          <img src="media/winter/snowy_steps_540.webp" srcset="media/winter/snowy_steps_540.webp 540w, media/winter/snowy_steps.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="Snow-covered campus steps">
+        </figure>
+        <figure class="tile reveal" data-full="media/winter/winter_sunset_road.webp" data-alt="A campus road at a winter sunset">
+          <img src="media/winter/winter_sunset_road_540.webp" srcset="media/winter/winter_sunset_road_540.webp 540w, media/winter/winter_sunset_road.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A campus road at a winter sunset">
+        </figure>
+        <figure class="tile reveal" data-full="media/winter/snowy_pine_path.webp" data-alt="A path through snowy pines">
+          <img src="media/winter/snowy_pine_path_540.webp" srcset="media/winter/snowy_pine_path_540.webp 540w, media/winter/snowy_pine_path.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A path through snowy pines">
+        </figure>
+        <figure class="tile reveal" data-full="media/winter/winter_deck.webp" data-alt="A snowy deck on campus">
+          <img src="media/winter/winter_deck_540.webp" srcset="media/winter/winter_deck_540.webp 540w, media/winter/winter_deck.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A snowy deck on campus">
+        </figure>
+      </div>
+    </article>
+    <article class="study" id="autumn">
+      <header class="study-meta reveal">
+        <span class="label">Study 03</span>
+        <h2>Autumn</h2>
+        <p>after Vincent van Gogh,<br><em>Les Alyscamps</em>, 1888</p>
+        <button class="ref" type="button" data-full="media/autumn/painting.webp" data-alt="Les Alyscamps by Vincent van Gogh, 1888" aria-label="View Les Alyscamps by Vincent van Gogh">
+          <img src="media/autumn/painting_540.webp" loading="lazy" decoding="async" alt="">
+        </button>
+      </header>
+      <div class="study-media cols-3">
+        <figure class="tile reveal" data-full="media/autumn/autumn_path.webp" data-alt="A campus path under autumn trees">
+          <img src="media/autumn/autumn_path_540.webp" srcset="media/autumn/autumn_path_540.webp 540w, media/autumn/autumn_path.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A campus path under autumn trees">
+        </figure>
+        <figure class="tile reveal" data-full="media/autumn/globe_statue.webp" data-alt="The Babson globe and statue in the park">
+          <img src="media/autumn/globe_statue_540.webp" srcset="media/autumn/globe_statue_540.webp 540w, media/autumn/globe_statue.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The Babson globe and statue in the park">
+        </figure>
+        <figure class="tile reveal" data-full="media/autumn/tennis_courts.webp" data-alt="The campus tennis courts in autumn">
+          <img src="media/autumn/tennis_courts_540.webp" srcset="media/autumn/tennis_courts_540.webp 540w, media/autumn/tennis_courts.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The campus tennis courts in autumn">
+        </figure>
+      </div>
+    </article>
+    <section class="interlude reveal">
+      <p class="big">Any photo.<br>Any painter.<br><em>Soon, your own style.</em></p>
+    </section>
+    <article class="study" id="rainbows">
+      <header class="study-meta reveal">
+        <span class="label">Study 04</span>
+        <h2>After the rain</h2>
+        <p>after Georges Seurat,<br><em>A Sunday on La Grande Jatte</em>, 1884</p>
+        <button class="ref" type="button" data-full="media/rainbows/painting.webp" data-alt="A Sunday on La Grande Jatte by Georges Seurat, 1884" aria-label="View A Sunday on La Grande Jatte by Georges Seurat">
+          <img src="media/rainbows/painting_540.webp" loading="lazy" decoding="async" alt="">
+        </button>
+      </header>
+      <div class="study-media cols-3">
+        <figure class="tile reveal" data-full="media/rainbows/rainbow_campus.webp" data-alt="A rainbow over campus, in dots of color">
+          <img src="media/rainbows/rainbow_campus_540.webp" srcset="media/rainbows/rainbow_campus_540.webp 540w, media/rainbows/rainbow_campus.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A rainbow over campus, in dots of color">
+        </figure>
+        <figure class="tile reveal" data-full="media/rainbows/rainbow_road.webp" data-alt="A rainbow over a campus road">
+          <img src="media/rainbows/rainbow_road_540.webp" srcset="media/rainbows/rainbow_road_540.webp 540w, media/rainbows/rainbow_road.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A rainbow over a campus road">
+        </figure>
+      </div>
+    </article>
+    <article class="study" id="finance">
+      <header class="study-meta reveal">
+        <span class="label">Study 05</span>
+        <h2>Markets</h2>
+        <p>after Wassily Kandinsky,<br><em>Composition VIII</em>, 1923</p>
+        <button class="ref" type="button" data-full="media/finance/painting.webp" data-alt="Composition VIII by Wassily Kandinsky, 1923" aria-label="View Composition VIII by Wassily Kandinsky">
+          <img src="media/finance/painting_540.webp" loading="lazy" decoding="async" alt="">
+        </button>
+      </header>
+      <div class="study-media cols-3">
+        <figure class="tile reveal" data-full="media/finance/trading_room_ticker.webp" data-alt="The trading room and its stock ticker, broken into shapes">
+          <img src="media/finance/trading_room_ticker_540.webp" srcset="media/finance/trading_room_ticker_540.webp 540w, media/finance/trading_room_ticker.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The trading room and its stock ticker, broken into shapes">
+        </figure>
+        <figure class="tile reveal" data-full="media/finance/cutler_center.webp" data-alt="The Cutler Center, abstracted">
+          <img src="media/finance/cutler_center_540.webp" srcset="media/finance/cutler_center_540.webp 540w, media/finance/cutler_center.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="The Cutler Center, abstracted">
+        </figure>
+        <figure class="tile reveal" data-full="media/finance/sunlit_atrium.webp" data-alt="A sunlit atrium in geometric color">
+          <img src="media/finance/sunlit_atrium_540.webp" srcset="media/finance/sunlit_atrium_540.webp 540w, media/finance/sunlit_atrium.webp 1080w"
+               sizes="(max-width: 760px) 78vw, 22vw" width="1080" height="1350" loading="lazy" decoding="async" alt="A sunlit atrium in geometric color">
+        </figure>
+      </div>
+    </article>
+
+  <section class="finale" id="soon">
+    <div class="finale-bg" aria-hidden="true"></div>
+    <div class="reveal">
+      <span class="label"><span class="dot" aria-hidden="true"></span>Status: still painting</span>
+      <h2>The paint is<br>still drying.</h2>
+      <p>Look out for the unveiling.</p>
+      <a class="cta" href="https://www.instagram.com/babson.reimagined/" target="_blank" rel="noopener">First strokes on Instagram &rarr;</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>&copy; 2026 reimagined &middot; Student project &middot; not affiliated with Babson College</span>
+</footer>
+
+<dialog id="lightbox" aria-label="Enlarged view">
+  <button class="lb-close" type="button" aria-label="Close">&times;</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-nav lb-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="lb-count" aria-live="polite"></span>
+  <div class="lb-media"></div>
+</dialog>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // fade sections in as they enter the screen
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // time-lapses play only while on screen
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && !reduce) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: 0.35 });
+  document.querySelectorAll(".tile video").forEach(v => vio.observe(v));
+  const hero = document.getElementById("hero-video");
+  const nav = document.querySelector(".nav");
+  const navState = () => nav.classList.toggle("solid", scrollY > innerHeight * 0.6);
+  addEventListener("scroll", navState, { passive: true }); navState();
+  if (reduce) hero.pause();
+
+  // custom overlay scrollbar (mouse/trackpad devices only; phones keep their own)
+  const sb = document.querySelector(".sb"), thumb = sb.querySelector(".sb-thumb");
+  let hideT, dragY = null, dragTop = 0;
+  const metrics = () => {
+    const vh = innerHeight, H = document.documentElement.scrollHeight;
+    const th = Math.max(36, vh * vh / H);
+    return { vh, H, th, maxTop: vh - th, maxScroll: Math.max(1, H - vh) };
+  };
+  const place = () => {
+    const m = metrics();
+    thumb.style.height = m.th + "px";
+    thumb.style.transform = `translateY(${(scrollY / m.maxScroll) * m.maxTop}px)`;
+    sb.style.visibility = m.H > m.vh + 1 ? "visible" : "hidden";
+  };
+  const wake = () => {
+    sb.classList.add("active"); clearTimeout(hideT);
+    hideT = setTimeout(() => sb.classList.remove("active"), 1100);
+  };
+  addEventListener("scroll", () => { requestAnimationFrame(place); wake(); }, { passive: true });
+  addEventListener("resize", place);
+  addEventListener("load", place);
+  place();
+  thumb.addEventListener("pointerdown", e => {
+    e.preventDefault(); thumb.setPointerCapture(e.pointerId);
+    dragY = e.clientY; dragTop = scrollY; sb.classList.add("drag"); document.body.classList.add("sb-dragging");
+  });
+  thumb.addEventListener("pointermove", e => {
+    if (dragY === null) return;
+    const m = metrics();
+    scrollTo(0, dragTop + (e.clientY - dragY) * (m.maxScroll / m.maxTop));
+  });
+  const endDrag = () => { dragY = null; sb.classList.remove("drag"); document.body.classList.remove("sb-dragging"); };
+  thumb.addEventListener("pointerup", endDrag);
+  thumb.addEventListener("pointercancel", endDrag);
+  sb.addEventListener("pointerdown", e => {
+    if (e.target !== sb) return;   // click on the track: jump there
+    const m = metrics();
+    scrollTo({ top: ((e.clientY - m.th / 2) / m.maxTop) * m.maxScroll, behavior: "smooth" });
+  });
+
+  // statement lights up word by word while scrolling
+  const st = document.getElementById("statement");
+  st.innerHTML = st.textContent.split(" ").map(w => `<span class="w">${w}</span>`).join(" ");
+  const words = [...st.querySelectorAll(".w")];
+  const paint = () => {
+    const r = st.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+    words.forEach((w, i) => w.classList.toggle("on", reduce || i < Math.round(p * words.length)));
+  };
+  addEventListener("scroll", () => requestAnimationFrame(paint), { passive: true });
+  paint();
+
+  // tap a canvas to see it large; arrows, arrow keys or a swipe move through that study
+  const lb = document.getElementById("lightbox"), box = lb.querySelector(".lb-media"), count = lb.querySelector(".lb-count");
+  let group = [], idx = 0;
+  const show = i => {
+    idx = (i + group.length) % group.length;
+    const t = group[idx];
+    box.innerHTML = t.dataset.video
+      ? `<video src="${t.dataset.video}" autoplay muted loop playsinline controls aria-label="${t.dataset.alt}"></video>`
+      : `<img src="${t.dataset.full}" alt="${t.dataset.alt}">`;
+    count.textContent = `${idx + 1} / ${group.length}`;
+    lb.classList.toggle("single", group.length < 2);
+  };
+  document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => {
+    group = [...t.closest(".study-media").querySelectorAll(".tile")];
+    show(group.indexOf(t));
+    lb.showModal();
+  }));
+  document.querySelectorAll(".ref").forEach(b => b.addEventListener("click", () => {
+    group = [b]; show(0); lb.showModal();
+  }));
+  lb.querySelector(".lb-prev").addEventListener("click", () => show(idx - 1));
+  lb.querySelector(".lb-next").addEventListener("click", () => show(idx + 1));
+  lb.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); show(idx - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); show(idx + 1); }
+  });
+  let x0 = null;
+  lb.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+  });
+  const close = () => lb.close();
+  lb.querySelector(".lb-close").addEventListener("click", close);
+  lb.addEventListener("click", e => { if (e.target === lb) close(); });
+  lb.addEventListener("close", () => { box.innerHTML = ""; });
+})();
+</script>
+</body>
+</html>
